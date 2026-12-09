@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Home</title>
+    </head>
+    <body>
+        
+        <h1>Student: </h1>
+        <h2 id="rollDisplay"></h2>
+
+        <h1>Available Tests</h1>
+        <div id="activetests"></div>
+
+        <h1>Past Tests</h1>
+        <div id = "pasttests"></div>
+    </body>
+
+    <script>
+
+        async function loadTests() {
+
+            const rollnumber = localStorage.getItem("rollnumber");
+            document.getElementById("rollDisplay").textContent = rollnumber;
+
+            const res = await fetch("/alltests");
+            const tests = await res.json();
+
+            const activetests = document.getElementById("activetests");
+            const pasttests = document.getElementById("pasttests");
+
+            tests.forEach(test => {
+
+                const div = document.createElement("div");
+                const link = document.createElement("a");
+
+                link.textContent = test.test;
+
+                const number = test.test.replace("test", "");
+
+                if (test.status == "active") {
+                    link.href = "/test";
+                } else {
+                    link.href = "/student_analysis";
+                }
+
+                link.onclick = function() {
+                    localStorage.setItem("number", number);
+                };
+
+                div.appendChild(link);
+
+                if (test.status == "active") {
+                    activetests.appendChild(div);
+                } else {
+                    pasttests.appendChild(div);
+                }
+
+            });
+        }
+
+        loadTests();
+
+    
+    </script>
+</html>

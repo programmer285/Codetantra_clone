@@ -1,0 +1,55 @@
+{
+  "status": "inactive",
+  "questions": [
+    {
+      "question": "15 * 4 = ",
+      "options": [
+        "50",
+        "60",
+        "65",
+        "55"
+      ],
+      "correct": "b"
+    },
+    {
+      "question": "What is the square root of 144?",
+      "options": [
+        "10",
+        "11",
+        "12",
+        "14"
+      ],
+      "correct": "c"
+    },
+    {
+      "question": "Which planet is known as the Red Planet?",
+      "options": [
+        "Venus",
+        "Jupiter",
+        "Saturn",
+        "Mars"
+      ],
+      "correct": "d"
+    },
+    {
+      "question": "What is 125 / 5?",
+      "options": [
+        "25",
+        "20",
+        "30",
+        "35"
+      ],
+      "correct": "a"
+    },
+    {
+      "question": "What is the binary representation of decimal 5?",
+      "options": [
+        "100",
+        "101",
+        "110",
+        "111"
+      ],
+      "correct": "b"
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Admin Controls</title>
+</head>
+
+<body>
+
+    <h1>Admin Controls</h1>
+
+    <!-- Student editing form -->
+
+    <h2>Edit Student</h2>
+
+    <label>Roll Number:</label>
+    <input type="text" id="rollnumber"><br><br>
+
+    <label>Email:</label>
+    <input type="text" id="email"><br><br>
+
+    <label>Password:</label>
+    <input type="text" id="password"><br><br>
+
+    <button onclick="saveStudent()">Save Changes</button>
+
+    <hr>
+
+    <!-- Student list -->
+
+    <h2>Students</h2>
+
+    <div id="students"></div>
+
+
+    <script>
+
+        let selectedRoll = null;
+
+
+        // GET all students
+        async function loadStudents() {
+
+            const res = await fetch("/admin/getstudentsdata");
+            const students = await res.json();
+
+            const container = document.getElementById("students");
+
+            container.innerHTML = "";
+
+            students.forEach(student => {
+
+                const link = document.createElement("a");
+
+                link.href = "#";
+                link.textContent = student.rollnumber;
+
+                link.onclick = function(event) {
+
+                    event.preventDefault();
+                    getStudent(student.rollnumber);
+
+                };
+
+                container.appendChild(link);
+                container.appendChild(document.createElement("br"));
+
+            });
+
+        }
+
+
+        // GET selected student's data
+        async function getStudent(rollnumber) {
+
+            const res = await fetch(
+                "/admin/get/" + encodeURIComponent(rollnumber)
+            );
+
+            const student = await res.json();
+
+            if (student.message) {
+                alert(student.message);
+                return;
+            }
+
+            selectedRoll = student.rollnumber;
+
+            document.getElementById("rollnumber").value = student.rollnumber;
+            document.getElementById("email").value = student.email;
+            document.getElementById("password").value = student.password;
+
+        }
+
+
+        // POST updated student data
+        async function saveStudent() {
+
+            if (selectedRoll === null) {
+                alert("Select a student first!");
+                return;
+            }
+
+            const data = {
+
+                rollnumber: document.getElementById("rollnumber").value,
+                email: document.getElementById("email").value,
+                password: document.getElementById("password").value
+
+            };
+
+            const res = await fetch(
+                "/admin/edit/" + encodeURIComponent(selectedRoll),
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(data)
+                }
+            );
+
+            const result = await res.json();
+
+            alert(result.message);
+
+            if (res.ok && result.message === "Student updated successfully") {
+
+                selectedRoll = data.rollnumber;
+
+                loadStudents();
+
+            }
+
+        }
+
+
+        // Execute when page opens
+        loadStudents();
+
+    </script>
+
+</body>
+</html>

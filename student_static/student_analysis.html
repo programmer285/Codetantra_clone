@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Analysis</title>
+    <style>
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        #totalScore {
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 8px 16px;
+            border: 1px solid #333;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Test Analysis</h1>
+        <div id="totalScore">Total Score: --</div>
+    </div>
+    <div id="analysis"></div>
+
+    <script>
+        const number = localStorage.getItem("number");
+        const rollnumber = localStorage.getItem("rollnumber");
+
+        async function loadAnalysis() {
+            const res = await fetch(`/analysis/${number}/${rollnumber}`);
+            const data = await res.json();
+
+            if (!res.ok) {
+                document.getElementById("analysis").innerText = data.error;
+                return;
+            }
+
+            const container = document.getElementById("analysis");
+            let html = "";
+            let totalScore = 0;
+
+            for (let i = 0; i < data.questions.length; i++) {
+                const q = data.questions[i];
+                const studentAns = data.responses[i];
+                const mark = data.marks[i] ?? (studentAns === q.correct ? 1 : 0);
+                totalScore += mark;
+
+                html += `
+                    <div>
+                        <h3>Q${i + 1}: ${q.question}</h3>
+                        <p>A) ${q.options[0]} | B) ${q.options[1]} | C) ${q.options[2]} | D) ${q.options[3]}</p>
+                        <p>Your Answer: <b>${studentAns}</b> | Correct Answer: <b>${q.correct}</b> | Marks: <b>${mark}</b></p>
+                        <hr>
+                    </div>
+                `;
+            }
+
+            document.getElementById("totalScore").innerText = `Total Score: ${totalScore} / ${data.questions.length}`;
+            container.innerHTML = html;
+        }
+
+        loadAnalysis();
+    </script>
+</body>
+</html>

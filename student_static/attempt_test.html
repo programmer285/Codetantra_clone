@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Take Test</title>
+</head>
+<body>
+    <h1>Test</h1>
+    <p id="status"></p>
+    <div id="quiz"></div>
+
+    <script>
+
+        const number = localStorage.getItem("number");
+        const rollnumber = localStorage.getItem("rollnumber");
+        let questions = [];
+        let currentIndex = 0;
+        let answers = [];
+
+        async function loadQuiz() {
+            const res = await fetch(`/questions/${number}`);
+            const data = await res.json();
+
+            document.getElementById("status").innerText = "Status: " + data.status;
+            questions = data.questions;
+            showQuestion();
+        }
+
+        function selectAnswer(letter) {
+            answers.push(letter);
+            currentIndex++;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentIndex >= questions.length) {
+                document.getElementById("quiz").innerText = `Submitting ${currentIndex} questions`;
+                
+                submitAnswers();
+                window.location.href = "/student_home";
+                return;
+            }
+
+            const q = questions[currentIndex];
+            const div = document.getElementById("quiz");
+            div.innerHTML = `
+                <h2>Question ${currentIndex + 1} / ${questions.length}</h2>
+                <p>${q.question}</p>
+                <button onclick="selectAnswer('a')">A) ${q.options[0]}</button><br><br>
+                <button onclick="selectAnswer('b')">B) ${q.options[1]}</button><br><br>
+                <button onclick="selectAnswer('c')">C) ${q.options[2]}</button><br><br>
+                <button onclick="selectAnswer('d')">D) ${q.options[3]}</button>
+            `;
+        }
+
+        async function submitAnswers() {
+            const res = await fetch(`/submitanswers/${number}`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    [rollnumber]: answers
+                })
+            });
+        }
+
+
+        loadQuiz();
+    </script>
+</body>
+</html>

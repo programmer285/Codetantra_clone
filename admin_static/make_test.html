@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quiz Builder</title>
+</head>
+<body>
+    <h1>Quiz Builder</h1>
+
+    <label>Test Status:
+        <select id="status">
+            <option value="active">Active</option>
+            <option value="past">Past</option>
+        </select>
+    </label>
+    <br><br>
+
+    <div id="questions"></div>
+    <button onclick="addQuestion()">Add Question</button>
+    <button onclick="submitQuiz()">Submit</button>
+
+    <script>
+        let questionCount = 0;
+
+        function addQuestion() {
+            questionCount++;
+            const div = document.createElement("div");
+            div.id = "question-" + questionCount;
+            div.innerHTML = `
+                <h2>Question ${questionCount}</h2>
+                <input type="text" name="question_${questionCount}" placeholder="Enter question">
+                <br><br>
+                <input type="text" name="option1_${questionCount}" placeholder="Option A">
+                <br>
+                <input type="text" name="option2_${questionCount}" placeholder="Option B">
+                <br>
+                <input type="text" name="option3_${questionCount}" placeholder="Option C">
+                <br>
+                <input type="text" name="option4_${questionCount}" placeholder="Option D">
+                <br><br>
+                <label>Correct answer:
+                    <select name="correct_${questionCount}">
+                        <option value="a">A</option>
+                        <option value="b">B</option>
+                        <option value="c">C</option>
+                        <option value="d">D</option>
+                    </select>
+                </label>
+                <br><br>
+            `;
+            document.getElementById("questions").appendChild(div);
+        }
+
+        async function submitQuiz() {
+            const data = [];
+            for (let i = 1; i <= questionCount; i++) {
+                data.push({
+                    question: document.querySelector(`[name="question_${i}"]`).value,
+                    options: [
+                        document.querySelector(`[name="option1_${i}"]`).value,
+                        document.querySelector(`[name="option2_${i}"]`).value,
+                        document.querySelector(`[name="option3_${i}"]`).value,
+                        document.querySelector(`[name="option4_${i}"]`).value,
+                    ],
+                    correct: document.querySelector(`[name="correct_${i}"]`).value
+                });
+            }
+
+            const payload = {
+                status: document.getElementById("status").value,
+                questions: data
+            };
+
+            const number = prompt("Test Number");
+
+            const res = await fetch(`/maketest/${number}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const result = await res.json();
+            alert(result.message);
+        }
+
+        addQuestion();
+    </script>
+</body>
+</html>

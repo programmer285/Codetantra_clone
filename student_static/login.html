@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Student Login</title>
+</head>
+
+<body>
+
+    <h1>Student Portal</h1>
+
+    <button onclick="showLogin()">Login</button>
+    <button onclick="showRegister()">Register</button>
+
+
+    <!-- LOGIN FORM -->
+
+    <div id="loginForm">
+
+        <h2>Login</h2>
+
+        <input type="text" id="loginRoll" placeholder="Roll Number"><br><br>
+
+        <input type="email" id="loginEmail" placeholder="Email"><br><br>
+
+        <input type="password" id="loginPassword" placeholder="Password"><br><br>
+
+        <button onclick="login()">Login</button>
+
+    </div>
+
+
+    <!-- REGISTER FORM -->
+
+    <div id="registerForm" style="display:none;">
+
+        <h2>Register</h2>
+
+        <input type="text" id="registerRoll" placeholder="Roll Number"><br><br>
+
+        <input type="email" id="registerEmail" placeholder="Email"><br><br>
+
+        <input type="password" id="registerPassword" placeholder="Password"><br><br>
+
+        <button onclick="register()">Register</button>
+
+    </div>
+
+
+    <script>
+
+        // Switch to login form
+        function showLogin() {
+
+            document.getElementById("loginForm").style.display = "block";
+            document.getElementById("registerForm").style.display = "none";
+
+        }
+
+
+        // Switch to register form
+        function showRegister() {
+
+            document.getElementById("loginForm").style.display = "none";
+            document.getElementById("registerForm").style.display = "block";
+
+        }
+
+
+        // LOGIN: GET request
+        async function login() {
+
+            const rollnumber = document.getElementById("loginRoll").value;
+            const email = document.getElementById("loginEmail").value;
+            const password = document.getElementById("loginPassword").value;
+
+            const params = new URLSearchParams({
+                rollnumber: rollnumber,
+                email: email,
+                password: password
+            });
+
+            localStorage.setItem("rollnumber", rollnumber);
+
+            const res = await fetch("/login?" + params.toString());
+
+            if (res.ok) {
+                window.location.href = "/student_home";
+            } else {
+                const result = await res.json();
+                alert(result.detail);
+            }
+
+        }
+
+
+        // REGISTER: POST request
+        async function register() {
+
+            const rollnumber = document.getElementById("registerRoll").value;
+
+
+            const data = {
+
+                rollnumber: rollnumber,
+                email: document.getElementById("registerEmail").value,
+                password: document.getElementById("registerPassword").value
+
+            };
+
+            localStorage.setItem("rollnumber", rollnumber);
+
+            const res = await fetch("/register", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(data)
+
+            });
+
+            if (res.ok) {
+                window.location.href = "/student_home";
+            } else {
+                const result = await res.json();
+                alert(result.detail);
+            }
+        }
+
+    </script>
+
+</body>
+
+</html>
